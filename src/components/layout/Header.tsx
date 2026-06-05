@@ -21,7 +21,6 @@ export function Header() {
           />
 
           <UserButton
-            afterSignOutUrl="/sign-in"
             appearance={{
               elements: {
                 avatarBox: "h-8 w-8 ring-2 ring-slate-800",

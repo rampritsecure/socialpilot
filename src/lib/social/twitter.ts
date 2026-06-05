@@ -21,5 +21,5 @@ export async function publishToTwitter(token: string, content: string) {
     throw new Error(`Twitter publish failed: ${errorText}`);
   }
 
-  return response.json();
+  return response.json() as Promise<unknown>;
 }

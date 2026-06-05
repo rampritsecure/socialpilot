@@ -75,9 +75,9 @@ export function ComposerForm({
       if (res.success && res.data) {
         setContent(res.data);
       } else {
-        setError(res.error || "Failed to generate content.");
+        setError(res.error ?? "Failed to generate content.");
       }
-    } catch (err) {
+    } catch (_err) {
       setError("An unexpected error occurred during generation.");
     } finally {
       setIsGenerating(false);
@@ -122,9 +122,9 @@ export function ComposerForm({
         router.push("/posts");
         router.refresh();
       } else {
-        setError(res.error || "Failed to save post.");
+        setError(res.error ?? "Failed to save post.");
       }
-    } catch (err) {
+    } catch (_err) {
       setError("An unexpected error occurred.");
     } finally {
       setIsSubmitting(false);
@@ -141,7 +141,7 @@ export function ComposerForm({
           {accounts.length === 0 ? (
             <div className="p-4 bg-muted text-muted-foreground rounded-lg text-sm border flex items-center gap-2">
               <AlertCircle className="w-4 h-4" />
-              You haven't connected any social accounts yet.
+              You haven&apos;t connected any social accounts yet.
             </div>
           ) : (
             <div className="flex flex-wrap gap-3">

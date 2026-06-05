@@ -68,7 +68,7 @@ export async function createPost(input: CreatePostInput) {
   } catch (error) {
     console.error("Error creating post:", error);
     if (error instanceof z.ZodError) {
-      return { success: false, error: error.errors[0]?.message || "Validation failed" };
+      return { success: false, error: error.errors[0]?.message ?? "Validation failed" };
     }
     return { success: false, error: "An unexpected error occurred" };
   }

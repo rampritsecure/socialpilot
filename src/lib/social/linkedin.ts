@@ -37,5 +37,5 @@ export async function publishToLinkedIn(token: string, authorId: string, content
     throw new Error(`LinkedIn publish failed: ${errorText}`);
   }
 
-  return response.json();
+  return response.json() as Promise<unknown>;
 }

@@ -42,7 +42,7 @@ export default function CalendarPage() {
           {days.map((day, idx) => {
             const isCurrentMonth = day > 0 && day <= 30
             const displayDay = day <= 0 ? 30 + day : day > 30 ? day - 30 : day
-            const posts = scheduledPosts[day] || []
+            const posts = scheduledPosts[day] ?? []
 
             return (
               <div

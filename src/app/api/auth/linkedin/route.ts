@@ -9,7 +9,7 @@ export async function GET(request: Request) {
     return new NextResponse("LinkedIn Client ID is not configured", { status: 500 });
   }
 
-  const redirectUri = LINKEDIN_REDIRECT_URI || `${new URL(request.url).origin}/api/auth/linkedin/callback`;
+  const redirectUri = LINKEDIN_REDIRECT_URI ?? `${new URL(request.url).origin}/api/auth/linkedin/callback`;
 
   // Generate a random state string for CSRF protection
   const state = crypto.randomUUID();

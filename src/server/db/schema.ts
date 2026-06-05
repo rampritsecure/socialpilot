@@ -1,5 +1,4 @@
-import { sql } from "drizzle-orm";
-import { index, pgEnum, pgTableCreator, text, timestamp, varchar, uuid } from "drizzle-orm/pg-core";
+import { index, pgEnum, pgTableCreator, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
 export const createTable = pgTableCreator((name) => `socialpilot_${name}`);
 

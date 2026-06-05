@@ -43,7 +43,7 @@ export async function GET(request: Request) {
     return new NextResponse("LinkedIn credentials are not configured", { status: 500 });
   }
 
-  const redirectUri = LINKEDIN_REDIRECT_URI || `${url.origin}/api/auth/linkedin/callback`;
+  const redirectUri = LINKEDIN_REDIRECT_URI ?? `${url.origin}/api/auth/linkedin/callback`;
 
   try {
     // Exchange code for token
@@ -67,10 +67,14 @@ export async function GET(request: Request) {
       return new NextResponse("Failed to exchange token", { status: 500 });
     }
 
-    const tokenData = await tokenResponse.json();
+    const tokenData = (await tokenResponse.json()) as {
+      access_token: string;
+      expires_in: number;
+      refresh_token?: string;
+    };
     const accessToken = tokenData.access_token;
     const expiresIn = tokenData.expires_in; // in seconds
-    const refreshToken = tokenData.refresh_token || null;
+    const refreshToken = tokenData.refresh_token ?? null;
 
     const expiresAt = new Date(Date.now() + expiresIn * 1000);
 
@@ -87,7 +91,7 @@ export async function GET(request: Request) {
       return new NextResponse("Failed to fetch LinkedIn profile", { status: 500 });
     }
 
-    const profileData = await profileResponse.json();
+    const profileData = (await profileResponse.json()) as { sub: string };
     const providerAccountId = profileData.sub;
 
     if (!providerAccountId) {
@@ -95,7 +99,7 @@ export async function GET(request: Request) {
     }
 
     // Upsert into social_accounts table
-    const existingAccounts = await db
+    const [existingAccount] = await db
       .select()
       .from(socialAccounts)
       .where(
@@ -106,7 +110,7 @@ export async function GET(request: Request) {
       )
       .limit(1);
 
-    if (existingAccounts.length > 0) {
+    if (existingAccount) {
       await db
         .update(socialAccounts)
         .set({
@@ -116,7 +120,7 @@ export async function GET(request: Request) {
           expiresAt,
           updatedAt: new Date(),
         })
-        .where(eq(socialAccounts.id, existingAccounts[0].id));
+        .where(eq(socialAccounts.id, existingAccount.id));
     } else {
       await db.insert(socialAccounts).values({
         userId,

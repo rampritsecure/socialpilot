@@ -25,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn(geist.variable, "font-sans", figtree.variable)}>
       <body>
-        <ClerkProvider><TooltipProvider>{children}</TooltipProvider></ClerkProvider>
+        <ClerkProvider afterSignOutUrl="/sign-in"><TooltipProvider>{children}</TooltipProvider></ClerkProvider>
       </body>
     </html>
   );

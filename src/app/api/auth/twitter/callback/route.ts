@@ -49,7 +49,7 @@ export async function GET(request: Request) {
     return new NextResponse("Twitter credentials are not configured", { status: 500 });
   }
 
-  const redirectUri = TWITTER_REDIRECT_URI || `${url.origin}/api/auth/twitter/callback`;
+  const redirectUri = TWITTER_REDIRECT_URI ?? `${url.origin}/api/auth/twitter/callback`;
 
   try {
     const basicAuth = Buffer.from(`${TWITTER_CLIENT_ID}:${TWITTER_CLIENT_SECRET}`).toString("base64");
@@ -75,10 +75,14 @@ export async function GET(request: Request) {
       return new NextResponse("Failed to exchange token", { status: 500 });
     }
 
-    const tokenData = await tokenResponse.json();
+    const tokenData = (await tokenResponse.json()) as {
+      access_token: string;
+      expires_in: number;
+      refresh_token?: string;
+    };
     const accessToken = tokenData.access_token;
     const expiresIn = tokenData.expires_in; // in seconds
-    const refreshToken = tokenData.refresh_token || null;
+    const refreshToken = tokenData.refresh_token ?? null;
 
     const expiresAt = new Date(Date.now() + expiresIn * 1000);
 
@@ -95,7 +99,11 @@ export async function GET(request: Request) {
       return new NextResponse("Failed to fetch Twitter profile", { status: 500 });
     }
 
-    const profileData = await profileResponse.json();
+    const profileData = (await profileResponse.json()) as {
+      data: {
+        id: string;
+      };
+    };
     const providerAccountId = profileData.data.id;
 
     if (!providerAccountId) {

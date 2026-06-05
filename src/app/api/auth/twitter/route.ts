@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     return new NextResponse("Twitter Client ID is not configured", { status: 500 });
   }
 
-  const redirectUri = TWITTER_REDIRECT_URI || `${new URL(request.url).origin}/api/auth/twitter/callback`;
+  const redirectUri = TWITTER_REDIRECT_URI ?? `${new URL(request.url).origin}/api/auth/twitter/callback`;
 
   // Generate state and PKCE challenge
   const state = crypto.randomUUID();
