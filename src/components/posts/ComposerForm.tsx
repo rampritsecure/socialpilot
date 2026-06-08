@@ -6,10 +6,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { generatePostContent } from "@/server/actions/ai";
+import { generatePostContent, generatePostImage } from "@/server/actions/ai";
 import { createPost } from "@/server/actions/posts";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, Sparkles, Send, Save, Clock, AlertCircle } from "lucide-react";
+import { Loader2, Sparkles, Send, Save, Clock, AlertCircle, Image as ImageIcon } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { useRouter } from "next/navigation";
 
 interface SocialAccount {
@@ -30,6 +31,9 @@ export function ComposerForm({
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
+  const [includeImage, setIncludeImage] = useState<boolean>(true);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
 
   // Derive selected providers
   const selectedProviders = accounts
@@ -84,6 +88,31 @@ export function ComposerForm({
     }
   };
 
+  const handleGenerateImage = async () => {
+    if (!topic.trim()) {
+      setError("Please enter a topic to generate an image.");
+      return;
+    }
+
+    setError(null);
+    setIsGeneratingImage(true);
+
+    try {
+      const res = await generatePostImage(topic);
+
+      if (res.success && res.data) {
+        setGeneratedImageUrl(res.data);
+        setIncludeImage(true);
+      } else {
+        setError(res.error ?? "Failed to generate image.");
+      }
+    } catch (_err) {
+      setError("An unexpected error occurred during image generation.");
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  };
+
   const handleSubmit = async (status: "draft" | "scheduled") => {
     if (!content.trim()) {
       setError("Content cannot be empty.");
@@ -111,11 +140,13 @@ export function ComposerForm({
     setIsSubmitting(true);
 
     try {
+      const mediaUrls = includeImage && generatedImageUrl ? [generatedImageUrl] : [];
       const res = await createPost({
         content,
         status,
         targetAccountIds: selectedAccountIds,
         scheduledAt: scheduleDate,
+        mediaUrls,
       });
 
       if (res.success) {
@@ -184,9 +215,33 @@ export function ComposerForm({
                   onClick={handleGenerate}
                   disabled={isGenerating || accounts.length === 0}
                 >
-                  {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : "✨ Generate"}
+                  {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : "✨ Text"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleGenerateImage}
+                  disabled={isGeneratingImage || accounts.length === 0}
+                >
+                  {isGeneratingImage ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ImageIcon className="w-4 h-4 mr-2" /> Image</>}
                 </Button>
               </div>
+              {generatedImageUrl && (
+                <div className="mt-4 p-4 border rounded-lg bg-background flex flex-col md:flex-row items-center md:items-start gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={generatedImageUrl} alt="Generated Preview" className="w-32 h-32 object-cover rounded-md border shadow-sm" />
+                  <div className="flex flex-col space-y-2 mt-2 md:mt-0">
+                    <Label className="font-semibold text-sm">Image Preview</Label>
+                    <p className="text-xs text-muted-foreground max-w-sm">
+                      This minimalist flat design illustration was generated specifically for LinkedIn.
+                    </p>
+                    <div className="flex items-center space-x-2 pt-2">
+                      <Switch id="include-image" checked={includeImage} onCheckedChange={setIncludeImage} />
+                      <Label htmlFor="include-image">Include image in post</Label>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -275,6 +330,12 @@ export function ComposerForm({
                       <div className="whitespace-pre-wrap text-sm pt-2">
                         {content || <span className="text-muted-foreground">Your tweet will appear here...</span>}
                       </div>
+                      {includeImage && generatedImageUrl && (
+                        <div className="pt-3">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={generatedImageUrl} alt="Post media" className="rounded-xl border w-full object-cover max-h-[300px]" />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </CardContent>
@@ -293,6 +354,12 @@ export function ComposerForm({
                   <div className="whitespace-pre-wrap text-sm">
                     {content || <span className="text-muted-foreground">Your LinkedIn post will appear here...</span>}
                   </div>
+                  {includeImage && generatedImageUrl && (
+                    <div className="pt-4">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={generatedImageUrl} alt="Post media" className="w-full object-cover max-h-[400px] rounded-none border-y" />
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>

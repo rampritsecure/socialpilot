@@ -11,6 +11,7 @@ const createPostSchema = z.object({
   scheduledAt: z.date().optional().nullable(),
   targetAccountIds: z.array(z.string().uuid()).min(1, "Select at least one platform"),
   status: z.enum(["draft", "scheduled"]),
+  mediaUrls: z.array(z.string().url()).optional(),
 });
 
 type CreatePostInput = z.infer<typeof createPostSchema>;
@@ -38,6 +39,7 @@ export async function createPost(input: CreatePostInput) {
           content: validatedData.content,
           status: finalStatus,
           scheduledAt: validatedData.scheduledAt,
+          mediaUrls: validatedData.mediaUrls,
         })
         .returning();
 

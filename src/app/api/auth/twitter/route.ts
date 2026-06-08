@@ -4,13 +4,19 @@ import { env } from "@/env.js";
 import crypto from "crypto";
 
 export async function GET(request: Request) {
+  if (process.env.MOCK_OAUTH === "true") {
+    return NextResponse.redirect(new URL(`/api/auth/twitter/callback?code=mock_code&state=mock_state`, request.url));
+  }
+
   const { TWITTER_CLIENT_ID, TWITTER_REDIRECT_URI } = env;
 
   if (!TWITTER_CLIENT_ID) {
     return new NextResponse("Twitter Client ID is not configured", { status: 500 });
   }
 
-  const redirectUri = TWITTER_REDIRECT_URI ?? `${new URL(request.url).origin}/api/auth/twitter/callback`;
+  const host = request.headers.get("host") || "localhost:3000";
+  const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
+  const redirectUri = TWITTER_REDIRECT_URI || `${protocol}://${host}/api/auth/twitter/callback`;
 
   // Generate state and PKCE challenge
   const state = crypto.randomUUID();

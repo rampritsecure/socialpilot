@@ -1,9 +1,7 @@
-import { SignUp } from "@clerk/nextjs";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return (
-    <div className="flex h-screen w-full items-center justify-center">
-      <SignUp />
-    </div>
-  );
+  // Sign-ups are disabled for this application.
+  // Redirect any users who try to access the sign-up page directly back to the sign-in page.
+  redirect("/sign-in");
 }

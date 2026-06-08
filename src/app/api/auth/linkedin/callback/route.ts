@@ -18,6 +18,43 @@ export async function GET(request: Request) {
   const error = url.searchParams.get("error");
   const errorDescription = url.searchParams.get("error_description");
 
+  // Ensure user exists in our DB before any insertions
+  const { currentUser } = await import("@clerk/nextjs/server");
+  const user = await currentUser();
+  if (!user) return new NextResponse("Unauthorized", { status: 401 });
+
+  const primaryEmail = user.emailAddresses.find((e) => e.id === user.primaryEmailAddressId)?.emailAddress || "unknown@example.com";
+
+  const { users } = await import("@/server/db/schema");
+  await db.insert(users).values({
+    id: userId,
+    email: primaryEmail,
+    firstName: user.firstName || "",
+    lastName: user.lastName || "",
+    imageUrl: user.imageUrl || "",
+  }).onConflictDoNothing();
+
+  // Handle Mock OAuth flow
+  if (process.env.MOCK_OAUTH === "true" && code === "mock_code") {
+    const existingAccounts = await db
+      .select()
+      .from(socialAccounts)
+      .where(and(eq(socialAccounts.userId, userId), eq(socialAccounts.provider, "linkedin")))
+      .limit(1);
+
+    if (existingAccounts.length === 0) {
+      await db.insert(socialAccounts).values({
+        userId,
+        provider: "linkedin",
+        providerAccountId: "mock_linkedin_123",
+        accessToken: "mock_access_token",
+        refreshToken: "mock_refresh_token",
+        expiresAt: new Date(Date.now() + 3600 * 1000), // Expires in 1 hour
+      });
+    }
+    return NextResponse.redirect(new URL("/settings", request.url));
+  }
+
   if (error) {
     console.error("LinkedIn OAuth Error:", error, errorDescription);
     return NextResponse.redirect(new URL("/settings?error=linkedin_oauth_denied", request.url));

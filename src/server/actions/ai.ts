@@ -1,9 +1,11 @@
 "use server";
 
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import OpenAI from "openai";
 import { env } from "@/env";
 
-const genAI = new GoogleGenerativeAI(env.GOOGLE_AI_API_KEY);
+const openai = new OpenAI({
+  apiKey: env.OPENAI_API_KEY,
+});
 
 interface GeneratePostParams {
   topic: string;
@@ -16,8 +18,6 @@ export async function generatePostContent({
   tone = "professional",
   platform,
 }: GeneratePostParams) {
-  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-
   let platformInstructions = "";
   if (platform === "twitter") {
     platformInstructions = "The post must be under 280 characters, optimized for Twitter. Use hashtags appropriately.";
@@ -38,11 +38,41 @@ ${platformInstructions}
 Please return ONLY the content of the post, without any introductory text or quotation marks.`;
 
   try {
-    const result = await model.generateContent(prompt);
-    const text = result.response.text();
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.7,
+    });
+
+    const text = response.choices[0]?.message?.content || "";
     return { success: true, data: text.trim() };
   } catch (error) {
-    console.error("Error generating post content:", error);
+    console.error("Error generating post content with OpenAI:", error);
     return { success: false, error: "Failed to generate content" };
+  }
+}
+
+export async function generatePostImage(topic: string) {
+  try {
+    const prompt = `A professional, minimalist flat design vector illustration about: ${topic}. No text. Clean solid background.`;
+
+    const response = await openai.images.generate({
+      model: "gpt-image-1",
+      prompt,
+      n: 1,
+      size: "1024x1024",
+    });
+
+    console.log("DALL-E API Response:", JSON.stringify(response, null, 2));
+
+    const imageUrl = response.data?.[0]?.url;
+    if (!imageUrl) {
+      throw new Error("No image URL returned from OpenAI");
+    }
+
+    return { success: true, data: imageUrl };
+  } catch (error) {
+    console.error("Error generating post image with OpenAI:", error);
+    return { success: false, error: "Failed to generate image" };
   }
 }

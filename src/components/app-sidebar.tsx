@@ -11,6 +11,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarFooter,
 } from "@/components/ui/sidebar"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { LayoutBottomIcon } from "@hugeicons/core-free-icons"
@@ -20,7 +21,9 @@ import {
   Calendar,
   Image,
   Settings,
+  LogOut,
 } from "lucide-react"
+import { SignOutButton, UserButton } from "@clerk/nextjs"
 
 const data = {
   navMain: [
@@ -88,6 +91,23 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <div className="flex items-center gap-3 p-2 border border-border/50 rounded-lg bg-background/50 overflow-hidden mb-2">
+              <UserButton showName appearance={{ elements: { userButtonBox: "flex-row-reverse w-full justify-end", userButtonOuterIdentifier: "text-sm font-medium" } }} />
+            </div>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SignOutButton>
+              <SidebarMenuButton className="font-medium text-red-500 hover:text-red-600 hover:bg-red-50 cursor-pointer">
+                <LogOut className="h-4 w-4 shrink-0" />
+                <span>Sign out</span>
+              </SidebarMenuButton>
+            </SignOutButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

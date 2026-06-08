@@ -3,13 +3,19 @@ import { cookies } from "next/headers";
 import { env } from "@/env.js";
 
 export async function GET(request: Request) {
+  if (process.env.MOCK_OAUTH === "true") {
+    return NextResponse.redirect(new URL(`/api/auth/linkedin/callback?code=mock_code&state=mock_state`, request.url));
+  }
+
   const { LINKEDIN_CLIENT_ID, LINKEDIN_REDIRECT_URI } = env;
 
   if (!LINKEDIN_CLIENT_ID) {
     return new NextResponse("LinkedIn Client ID is not configured", { status: 500 });
   }
 
-  const redirectUri = LINKEDIN_REDIRECT_URI ?? `${new URL(request.url).origin}/api/auth/linkedin/callback`;
+  const host = request.headers.get("host") || "localhost:3000";
+  const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
+  const redirectUri = LINKEDIN_REDIRECT_URI || `${protocol}://${host}/api/auth/linkedin/callback`;
 
   // Generate a random state string for CSRF protection
   const state = crypto.randomUUID();
